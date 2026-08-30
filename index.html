@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control de Caja Pastel</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Quicksand, sans-serif;
+    }
+
+    body {
+      background-color: #fdf6f6;
+      color: #5a4b51;
+      padding: 20px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #f8ced8, #fbe3e8);
+      color: #6b4355;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    /* Tarjetas de métricas pasteles */
+    .metrics {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      flex: 1;
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1fr solid #f0e6ea;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+
+    .card h3 {
+      font-size: 11px;
+      color: #9c8089;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .val-rose { color: #d87093; }
+    .val-mint { color: #52a386; }
+    .val-peach { color: #e07a5f; }
+
+    /* Layout principal */
+    .main {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel-form {
+      width: 320px;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+
+    .panel-table {
+      flex: 1;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #7a636c;
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 12px;
+      border: 1px solid #f2d6df;
+      border-radius: 8px;
+      background-color: #fffafb;
+      color: #5a4b51;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: #d87093;
+      background-color: #ffffff;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-add {
+      background-color: #e8a0bf;
+      color: #ffffff;
+    }
+
+    .btn-add:hover {
+      background-color: #d87093;
+    }
+
+    .btn-close {
+      background-color: transparent;
+      color: #cb6e81;
+      border: 1px solid #f2a2b0;
+    }
+
+    .btn-close:hover {
+      background-color: #fceaeed0;
+    }
+
+    /* Estilos de Tabla */
+    .table-box {
+      max-height: 420px;
+      overflow-y: auto;
+      border: 1px solid #f5e1e7;
+      border-radius: 8px;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #fdf0f3;
+      color: #7a5866;
+      padding: 10px;
+      border-bottom: 2px solid #f5e1e7;
+      font-weight: 600;
+    }
+
+    td {
+      padding: 10px;
+      border-bottom: 1px solid #f9ebef;
+      color: #5a4b51;
+    }
+
+    /* Histórico */
+    .historico {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+
+    .item-caja {
+      border: 1px solid #f5e1e7;
+      border-radius: 8px;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    .head-caja {
+      background-color: #fdf0f3;
+      padding: 12px;
+      font-weight: 600;
+      font-size: 12px;
+      color: #6b4355;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Control de Caja Chic & Pastel — MAXIVANI</h1>
+  </header>
+
+  <!-- Resumen de Métricas -->
+  <div class="metrics">
+    <div class="card">
+      <h3>Saldo Neto (Activo)</h3>
+      <p class="val-rose" id="lblNeto">$ 0</p>
+    </div>
+    <div class="card">
+      <h3>Entradas (Activa)</h3>
+      <p class="val-mint" id="lblEntradas">$ 0</p>
+    </div>
+    <div class="card">
+      <h3>Salidas / Retiros (Activa)</h3>
+      <p class="val-peach" id="lblSalidas">$ 0</p>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- Formulario Pastel -->
+    <div class="panel-form">
+      <h2 style="font-size: 14px; color: #6b4355; margin-bottom: 12px;" id="tituloCaja">Caja Activa: Caja 02</h2>
+      
+      <form id="formOperacion">
+        <div class="form-group">
+          <label>Cliente / Titular</label>
+          <input type="text" id="cliente" placeholder="Nombre completo" required>
+        </div>
+
+        <div class="form-group">
+          <label>Tipo de Movimiento</label>
+          <select id="tipoMovimiento">
+            <option value="Ingreso / Consignación">Ingreso / Consignación (+)</option>
+            <option value="Retiro de Efectivo">Retiro de Efectivo (-)</option>
+            <option value="Pago de Servicio / Impuesto">Pago de Servicio / Impuesto (+)</option>
+            <option value="Pago de Giro">Pago de Giro (-)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Monto ($)</label>
+          <input type="number" id="monto" min="1" placeholder="Ej: 50000" required>
+        </div>
+
+        <div class="form-group">
+          <label>Medio de Pago</label>
+          <select id="medio">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Cheque">Cheque</option>
+            <option value="Tarjeta">Tarjeta</option>
+            <option value="Transferencia">Transferencia</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Soporte / Detalle</label>
+          <input type="text" id="soporte" placeholder="Ej: Cta #1234 / Ch #567">
+        </div>
+
+        <button type="submit" class="btn-add">Registrar Movimiento</button>
+        <button type="button" class="btn-close" onclick="cerrarCajaActiva()">Cerrar y Guardar Caja</button>
+      </form>
+    </div>
+
+    <!-- Tabla Activa -->
+    <div class="panel-table">
+      <h2 style="font-size: 14px; color: #6b4355;">Movimientos de Caja Activa</h2>
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>N°</th>
+              <th>Cliente</th>
+              <th>Tipo</th>
+              <th>Medio</th>
+              <th>Entrada ($)</th>
+              <th>Salida / Retiro ($)</th>
+              <th>Soporte</th>
+            </tr>
+          </thead>
+          <tbody id="bodyActiva">
+            <!-- Filas dinámicas -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Histórico con Caja 01 precargada -->
+  <div class="historico">
+    <h2 style="font-size: 14px; color: #6b4355;">Histórico de Cajas Cerradas</h2>
+    <div id="contenedorHistorico"></div>
+  </div>
+
+  <script>
+    // 22 Operaciones del taller precargadas para la Caja 01
+    const datosCaja01 = [
+      { op: 1, cliente: "Cajero Principal", tipo: "Provisión", medio: "Efectivo", entrada: 9000000, salida: 0, sop: "PROV-001" },
+      { op: 2, cliente: "Andrés Cuervo", tipo: "Depósito Cta Corriente", medio: "Efectivo", entrada: 900000, salida: 0, sop: "Cta 207703383105500" },
+      { op: 3, cliente: "Martha Pachón", tipo: "Retiro Cta Ahorros", medio: "Efectivo", entrada: 0, salida: 1520000, sop: "Cta 207703315678" },
+      { op: 4, cliente: "Titular Ahorros", tipo: "Depósito Cta Ahorros", medio: "Cheque", entrada: 6648110, salida: 0, sop: "Ch 12345 AVVillas" },
+      { op: 5, cliente: "Juan Muñoz", tipo: "Avance Tarjeta Crédito", medio: "Mixto", entrada: 0, salida: 15000000, sop: "TC 4988589003880051" },
+      { op: 6, cliente: "Titular Tarjeta", tipo: "Pago Tarjeta Crédito", medio: "Efectivo", entrada: 250000, salida: 0, sop: "TC 4188417068879560" },
+      { op: 7, cliente: "Andrea Rico", tipo: "Apertura CDT", medio: "Efectivo", entrada: 1900000, salida: 0, sop: "CDT 567544522346" },
+      { op: 8, cliente: "Carlos Pita", tipo: "Retiro Cta Ahorros", medio: "Efectivo", entrada: 0, salida: 1380000, sop: "Cta 2077033821029830" },
+      { op: 9, cliente: "Enil S.A.", tipo: "Recaudo Servicio Público", medio: "Efectivo", entrada: 530000, salida: 0, sop: "Acueducto" },
+      { op: 10, cliente: "Eugenio Buendía", tipo: "Pago Crédito Vehículo", medio: "Mixto", entrada: 7430000, salida: 0, sop: "Crédito 15467812582164" },
+      { op: 11, cliente: "Álvaro Ramos", tipo: "Depósito Cta Corriente", medio: "Cheque", entrada: 1789350, salida: 0, sop: "Ch 673409 BBVA" },
+      { op: 12, cliente: "El Enil S.A.", tipo: "Pago Impuesto", medio: "Efectivo", entrada: 655000, salida: 0, sop: "Industria y Comercio" },
+      { op: 13, cliente: "Juan Velandia", tipo: "Pago Impuesto Predial", medio: "Tarjeta", entrada: 358000, salida: 0, sop: "Impuesto Predial" },
+      { op: 14, cliente: "Marcela Velandia", tipo: "Pago Giro Nacional", medio: "Mixto", entrada: 0, salida: 10000000, sop: "Giro M. Santos" },
+      { op: 15, cliente: "Víctor Vega", tipo: "Retiro Tarjeta Débito / Provisión", medio: "Efectivo", entrada: 2000000, salida: 8200000, sop: "PROV-002" },
+      { op: 16, cliente: "Retrox Ltda.", tipo: "Depósito Cheques Gerencia", medio: "Cheque", entrada: 17423712, salida: 0, sop: "4 Cheques BBVA" },
+      { op: 17, cliente: "Teófilo González", tipo: "Pago Multiproducto", medio: "Transferencia", entrada: 8538312, salida: 7536927, sop: "Cta Ahorros" },
+      { op: 18, cliente: "Armando Vargas", tipo: "Transferencia Cuentas", medio: "Efectivo", entrada: 3348897, salida: 0, sop: "Ahorros -> CTE" },
+      { op: 19, cliente: "Martín García", tipo: "Desembolso Crédito", medio: "Mixto", entrada: 15000000, salida: 15000000, sop: "Crédito Ordinario" },
+      { op: 20, cliente: "Romero y Asociados", tipo: "Pago Crédito Empresarial", medio: "Efectivo", entrada: 12530000, salida: 0, sop: "Crédito 456154978646" },
+      { op: 21, cliente: "Mercados Grajales", tipo: "Consignación Cheques", medio: "Cheque", entrada: 9237001, salida: 0, sop: "4 Cheques varios" }
+    ];
+
+    let ent01 = 0, sal01 = 0;
+    datosCaja01.forEach(d => { ent01 += d.entrada; sal01 += d.salida; });
+
+    let historico = [
+      {
+        nombre: "Caja 01",
+        movimientos: datosCaja01,
+        totalEntradas: ent01,
+        totalSalidas: sal01,
+        neto: ent01 - sal01
+      }
+    ];
+
+    let movimientosActivos = [];
+    let numCaja = 2;
+    let contadorOp = 1;
+
+    function renderTablaActiva() {
+      const tbody = document.getElementById('bodyActiva');
+      tbody.innerHTML = '';
+      let sumEntradas = 0, sumSalidas = 0;
+
+      if (movimientosActivos.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#b598a3; padding:15px;">No hay movimientos registrados en esta caja.</td></tr>';
+      } else {
+        movimientosActivos.forEach(m => {
+          sumEntradas += m.entrada;
+          sumSalidas += m.salida;
+
+          tbody.innerHTML += `
+            <tr>
+              <td><b>#${m.op}</b></td>
+              <td>${m.cliente}</td>
+              <td>${m.tipo}</td>
+              <td>${m.medio}</td>
+              <td style="color:#52a386; font-weight:600;">${m.entrada > 0 ? '$' + m.entrada.toLocaleString('es-CO') : '-'}</td>
+              <td style="color:#e07a5f; font-weight:600;">${m.salida > 0 ? '$' + m.salida.toLocaleString('es-CO') : '-'}</td>
+              <td>${m.sop}</td>
+            </tr>`;
+        });
+      }
+
+      document.getElementById('lblEntradas').textContent = '$ ' + sumEntradas.toLocaleString('es-CO');
+      document.getElementById('lblSalidas').textContent = '$ ' + sumSalidas.toLocaleString('es-CO');
+      document.getElementById('lblNeto').textContent = '$ ' + (sumEntradas - sumSalidas).toLocaleString('es-CO');
+    }
+
+    function renderHistorico() {
+      const div = document.getElementById('contenedorHistorico');
+      div.innerHTML = '';
+
+      historico.forEach(caja => {
+        let filas = caja.movimientos.map(m => `
+          <tr>
+            <td>#${m.op}</td>
+            <td>${m.cliente}</td>
+            <td>${m.tipo}</td>
+            <td>${m.medio}</td>
+            <td style="color:#52a386;">$${m.entrada.toLocaleString('es-CO')}</td>
+            <td style="color:#e07a5f;">$${m.salida.toLocaleString('es-CO')}</td>
+            <td>${m.sop}</td>
+          </tr>
+        `).join('');
+
+        div.innerHTML += `
+          <div class="item-caja">
+            <div class="head-caja">
+              <span>${caja.nombre} (${caja.movimientos.length} Operaciones)</span>
+              <span>Entradas: $${caja.totalEntradas.toLocaleString('es-CO')} | Salidas: $${caja.totalSalidas.toLocaleString('es-CO')} | Neto: $${caja.neto.toLocaleString('es-CO')}</span>
+            </div>
+            <div style="max-height: 200px; overflow-y: auto;">
+              <table>
+                <thead>
+                  <tr><th>N°</th><th>Cliente</th><th>Tipo</th><th>Medio</th><th>Entrada</th><th>Salida</th><th>Soporte</th></tr>
+                </thead>
+                <tbody>${filas}</tbody>
+              </table>
+            </div>
+          </div>`;
+      });
+    }
+
+    function cerrarCajaActiva() {
+      if (movimientosActivos.length === 0) return alert("La caja está vacía.");
+
+      let e = 0, s = 0;
+      movimientosActivos.forEach(m => { e += m.entrada; s += m.salida; });
+
+      historico.unshift({
+        nombre: `Caja 0${numCaja}`,
+        movimientos: [...movimientosActivos],
+        totalEntradas: e,
+        totalSalidas: s,
+        neto: e - s
+      });
+
+      numCaja++;
+      movimientosActivos = [];
+      contadorOp = 1;
+
+      document.getElementById('tituloCaja').textContent = `Caja Activa: Caja 0${numCaja}`;
+      renderTablaActiva();
+      renderHistorico();
+      alert("Caja guardada con éxito.");
+    }
+
+    document.getElementById('formOperacion').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const cliente = document.getElementById('cliente').value;
+      const tipo = document.getElementById('tipoMovimiento').value;
+      const monto = parseFloat(document.getElementById('monto').value) || 0;
+      const medio = document.getElementById('medio').value;
+      const sop = document.getElementById('soporte').value || 'N/A';
+
+      const esRetiro = tipo.includes('Retiro') || tipo.includes('Giro');
+
+      movimientosActivos.unshift({
+        op: contadorOp++,
+        cliente: cliente,
+        tipo: tipo,
+        medio: medio,
+        entrada: esRetiro ? 0 : monto,
+        salida: esRetiro ? monto : 0,
+        sop: sop
+      });
+
+      document.getElementById('cliente').value = '';
+      document.getElementById('monto').value = '';
+      document.getElementById('soporte').value = '';
+
+      renderTablaActiva();
+    });
+
+    renderTablaActiva();
+    renderHistorico();
+  </script>
+</body>
+</html>
